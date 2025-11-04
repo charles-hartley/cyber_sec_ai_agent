@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid px-4 py-3">
+    {% include 'monitor/_navbar.html' %}
+    
+    <!-- Stats Overview Row -->
+    <div class="row g-4 mb-4">
+        {% include 'monitor/_stats.html' %}
+    </div>
+    
+    <!-- Network Traffic & Events Row -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-8">
+            <div class="card dashboard-card h-100">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Network Traffic Analysis</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="networkTrafficChart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card dashboard-card h-100">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Recent Security Events</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        {% for alert in recent_alerts %}
+                        <div class="list-group-item border-0 py-3 px-4 event-card event-{{ alert.log_level|lower }}">
+                            <div class="d-flex align-items-start">
+                                <div class="me-3">
+                                    <i class="fas fa-exclamation-triangle fa-lg"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="d-flex justify-content-between">
+                                        <strong class="mb-1">{{ alert.source }}</strong>
+                                        <small class="text-muted">{{ alert.timestamp|timesince }} ago</small>
+                                    </div>
+                                    <div class="small text-muted">{{ alert.message|truncatechars:60 }}</div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Devices & System Health Row -->
+    <div class="row g-4">
+        <div class="col-lg-7">
+            {% include 'monitor/_devices_table.html' %}
+        </div>
+        
+        <div class="col-lg-5">
+            <div class="card dashboard-card h-100">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">System Health</h5>
+                </div>
+                <div class="card-body">
+                    <!-- CPU Usage -->
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between mb-2">
+                            <div>
+                                <i class="fas fa-microchip me-2 text-primary"></i>
+                                <span>CPU Usage</span>
+                            </div>
+                            <span class="fw-bold">{{ system_metrics.cpu_usage }}%</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-primary" 
+                                 style="width: {{ system_metrics.cpu_usage }}%"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Repeat similar blocks for Memory, Disk, Network -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const ctx = document.getElementById('networkTrafficChart');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: {{ traffic_data.labels|safe }},
+            datasets: [{
+                label: 'Inbound Traffic',
+                data: {{ traffic_data.inbound }},
+                borderColor: '#0d6efd',
+                tension: 0.3
+            }, {
+                label: 'Outbound Traffic',
+                data: {{ traffic_data.outbound }},
+                borderColor: '#20c997',
+                tension: 0.3
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'top' }
+            },
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

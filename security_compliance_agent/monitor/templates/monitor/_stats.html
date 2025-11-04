@@ -1,0 +1,27 @@
+<!-- Network Devices Card -->
+<div class="col-xl-3 col-md-6">
+    <div class="card stat-card h-100">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-number text-primary">{{ total_devices }}</div>
+                    <div class="stat-label">Network Devices</div>
+                </div>
+                <i class="fas fa-network-wired fa-2x text-primary"></i>
+            </div>
+            <div class="mt-3">
+                <div class="progress">
+                    {% widthratio authorized_devices total_devices 100 as auth_percent %}
+                    <div class="progress-bar bg-success" 
+                         style="width: {{ auth_percent }}%"></div>
+                </div>
+                <div class="mt-2 small d-flex justify-content-between">
+                    <span>{{ authorized_devices }} Authorized</span>
+                    <span>{{ auth_percent }}%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Repeat similar blocks for other stats -->
